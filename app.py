@@ -45,11 +45,21 @@ st.markdown("""
 # ==================================================
 device = "cuda" if torch.cuda.is_available() else "cpu"
 
+MODEL_PATH = "best_crack_model.pth"
+MODEL_URL = "https://huggingface.co/AmelliaMaharani/deepcrack-unet/resolve/main/best_crack_model.pth"
+
+def download_model_if_needed():
+    if not os.path.exists(MODEL_PATH):
+        import urllib.request
+        with st.spinner("Mengunduh model (hanya sekali saat pertama kali dijalankan)..."):
+            urllib.request.urlretrieve(MODEL_URL, MODEL_PATH)
+
 @st.cache_resource
 def load_model():
+    download_model_if_needed()
     model = UNet()
     try:
-        model.load_state_dict(torch.load("best_crack_model.pth", map_location=device))
+        model.load_state_dict(torch.load(MODEL_PATH, map_location=device))
         model.to(device)
         model.eval()
         return model
